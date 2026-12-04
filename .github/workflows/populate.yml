@@ -7,26 +7,26 @@ permissions:
 
 jobs:
   populate:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     env:
       XZ_OPT: "-2 -T0"
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fetch Rust 1.85.0, Godot 4.3 Linux x86_64, and vendor crates
+      - name: Fetch Rust 1.100.1, Godot 4.3 Linux x86_64, and vendor crates
         run: |
           set -euo pipefail
           rm -rf dist /tmp/work
           mkdir -p dist /tmp/work
 
-          # 1. Install minimal Rust 1.85.0 and pack relocatable toolchain (<45M chunks)
+          # 1. Install minimal Rust 1.100.1 and pack relocatable toolchain (<45M chunks)
           export RUSTUP_HOME=/tmp/work/rustup
           export CARGO_HOME=/tmp/work/cargo
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
             | sh -s -- -y --profile minimal --default-toolchain 1.85.0 --component rustfmt --component clippy --target wasm32-unknown-unknown --no-modify-path
-          TC_DIR="$RUSTUP_HOME/toolchains/1.85.0-x86_64-unknown-linux-gnu"
+          TC_DIR="$RUSTUP_HOME/toolchains/1.100.1-x86_64-unknown-linux-gnu"
           rm -rf "$TC_DIR/share/doc"
-          tar -C "$TC_DIR" -cJf - . | split -b 45M - dist/rust-1.85.0-linux-x64.tar.xz.part_
+          tar -C "$TC_DIR" -cJf - . | split -b 45M - dist/rust-1.100.1-linux-x64.tar.xz.part_
 
           # 2. Vendor offline crates (godot/gdext, serde, serde_json, sha2)
           export PATH="$TC_DIR/bin:$PATH"
@@ -73,7 +73,7 @@ jobs:
           DEST="${TOUGE_TOOLCHAIN_CACHE:-$HOME/.cache/touge-toolchain}"
           mkdir -p "$DEST/rust" "$DEST/bin" "$DEST"
           if [ ! -x "$DEST/rust/bin/cargo" ]; then
-            cat "$SCRIPT_DIR"/dist/rust-1.85.0-linux-x64.tar.xz.part_* | tar -xJf - -C "$DEST/rust"
+            cat "$SCRIPT_DIR"/dist/rust-1.100.1-linux-x64.tar.xz.part_* | tar -xJf - -C "$DEST/rust"
           fi
           if [ ! -x "$DEST/bin" ] || [ ! -x "$DEST/bin/godot4" ]; then
             cat "$SCRIPT_DIR"/dist/godot-4.3-linux-x64.tar.xz.part_* | tar -xJf - -C "$DEST/bin"
@@ -93,6 +93,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add dist/ install-cache.sh
-          git commit -m "chore: populate offline Linux x86_64 Rust 1.85 + Godot 4.3 + vendored crates"
+          git commit -m "chore: populate offline Linux x86_64 Rust 1.100.1 + Godot 4.3 + vendored crates"
           git push
 # --- END OF FILE ---
