@@ -4,7 +4,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DEST="${TOUGE_TOOLCHAIN_CACHE:-$HOME/.cache/touge-toolchain}"
 mkdir -p "$DEST/rust" "$DEST/bin" "$DEST"
 if [ ! -x "$DEST/rust/bin/cargo" ]; then
-  cat "$SCRIPT_DIR"/dist/rust-1.85.0-linux-x64.tar.xz.part_* | tar -xJf - -C "$DEST/rust"
+  cat "$SCRIPT_DIR"/dist/rust-1.100.1-linux-x64.tar.xz.part_* | tar -xJf - -C "$DEST/rust"
 fi
 if [ ! -x "$DEST/bin" ] || [ ! -x "$DEST/bin/godot4" ]; then
   cat "$SCRIPT_DIR"/dist/godot-4.3-linux-x64.tar.xz.part_* | tar -xJf - -C "$DEST/bin"
